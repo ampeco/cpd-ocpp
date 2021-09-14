@@ -97,6 +97,10 @@ export namespace OCPPCommands {
         constructor(values: Schemas.CancelReservationRequest);
     }
 
+    export class CertificateSigned extends BaseCommand {
+      constructor(values: Schemas.CertificateSigned);
+    }
+
     export class ChangeAvailability extends BaseCommand {
         constructor(values: Schemas.ChangeAvailabilityRequest);
     }
@@ -117,8 +121,16 @@ export namespace OCPPCommands {
         constructor(values: Schemas.DataTransferRequest);
     }
 
+    export class DeleteCertificate extends BaseCommand {
+        constructor(values: Schemas.DeleteCertificate);
+    }
+
     export class DiagnosticsStatusNotification extends BaseCommand {
         constructor(values: Schemas.DiagnosticsStatusNotificationRequest);
+    }
+
+    export class ExtendedTriggerMessage extends BaseCommand {
+        constructor(values: Schemas.ExtendedTriggerMessage);
     }
 
     export class FirmwareStatusNotification extends BaseCommand {
@@ -137,12 +149,28 @@ export namespace OCPPCommands {
         constructor(values: Schemas.GetDiagnosticsRequest);
     }
 
+    export class GetInstalledCertificateIds extends BaseCommand {
+        constructor(values: Schemas.GetInstalledCertificateIds);
+    }
+
     export class GetLocalListVersion extends BaseCommand {
         constructor(values: Schemas.GetLocalListVersionRequest);
     }
 
+    export class GetLog extends BaseCommand {
+        constructor(values: Schemas.GetLog);
+    }
+
     export class Heartbeat extends BaseCommand {
         constructor(values: Schemas.HeartbeatRequest);
+    }
+
+    export class InstallCertificate extends BaseCommand {
+       constructor(values: Schemas.InstallCertificate);
+    }
+
+    export class LogStatusNotification extends BaseCommand {
+        constructor(values: Schemas.LogStatusNotification);
     }
 
     export class MeterValues extends BaseCommand {
@@ -165,12 +193,28 @@ export namespace OCPPCommands {
         constructor(values: Schemas.ResetRequest);
     }
 
+    export class SecurityEventNotification extends BaseCommand {
+        constructor(values: Schemas.SecurityEventNotification);
+    }
+
     export class SendLocalList extends BaseCommand {
         constructor(values: Schemas.SendLocalListRequest);
     }
 
     export class SetChargingProfile extends BaseCommand {
         constructor(values: Schemas.SetChargingProfileRequest);
+    }
+
+    export class SignCertificate extends BaseCommand {
+        constructor(values: Schemas.SignCertificate);
+    }
+
+    export class SignedFirmwareStatusNotification extends BaseCommand {
+        constructor(values: Schemas.SignedFirmwareStatusNotification);
+    }
+
+    export class SignedUpdateFirmware extends BaseCommand {
+        constructor(values: Schemas.SignedUpdateFirmware);
     }
 
     export class StartTransaction extends BaseCommand {
@@ -197,4 +241,3 @@ export namespace OCPPCommands {
         constructor(values: Schemas.UpdateFirmwareRequest);
     }
 }
-
