@@ -241,3 +241,7 @@ export namespace OCPPCommands {
         constructor(values: Schemas.UpdateFirmwareRequest);
     }
 }
+
+export const CENTRAL_SYSTEM_COMMANDS: string[];
+export const CHARGE_POINT_COMMANDS: string[];
+export const SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES: string[];

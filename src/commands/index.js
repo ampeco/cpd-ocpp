@@ -25,7 +25,7 @@ import { RemoteStartTransaction } from './RemoteStartTransaction';
 import { RemoteStopTransaction } from './RemoteStopTransaction';
 import { ReserveNow } from './ReserveNow';
 import { Reset } from './Reset';
-import { SecurityEventNotification } from './SecurityEventNotification';
+import { CRITICAL_NOTIFICATION_TYPES, SecurityEventNotification } from './SecurityEventNotification';
 import { SendLocalList } from './SendLocalList';
 import { SetChargingProfile } from './SetChargingProfile';
 import { SignCertificate } from './SignCertificate';
@@ -127,3 +127,6 @@ const CENTRAL_SYSTEM_COMMANDS = {
   UnlockConnector,
   UpdateFirmware
 };
+
+export
+const SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES = CRITICAL_NOTIFICATION_TYPES;
