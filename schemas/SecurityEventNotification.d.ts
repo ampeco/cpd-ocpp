@@ -6,7 +6,25 @@
  */
 
 export interface SecurityEventNotification {
-  type: string;
+  type:
+    | "FirmwareUpdated"
+    | "FailedToAuthenticateAtCentralSystem"
+    | "CentralSystemFailedToAuthenticate"
+    | "SettingSystemTime"
+    | "StartupOfTheDevice"
+    | "ResetOrReboot"
+    | "SecurityLogWasCleared"
+    | "ReconfigurationOfSecurityParameters"
+    | "MemoryExhaustion"
+    | "InvalidMessages"
+    | "AttemptedReplayAttacks"
+    | "TamperDetectionActivated"
+    | "InvalidFirmwareSignature"
+    | "InvalidFirmwareSigningCertificate"
+    | "InvalidCentralSystemCertificate"
+    | "InvalidChargePointCertificate"
+    | "InvalidTLSVersion"
+    | "InvalidTLSCipherSuite";
   timestamp: string;
   techInfo?: string;
 }
