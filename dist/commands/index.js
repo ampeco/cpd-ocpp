@@ -3,7 +3,7 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.CENTRAL_SYSTEM_COMMANDS = exports.CHARGE_POINT_COMMANDS = undefined;
+exports.SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES = exports.CENTRAL_SYSTEM_COMMANDS = exports.CHARGE_POINT_COMMANDS = undefined;
 
 var _Authorize = require('./Authorize');
 
@@ -170,4 +170,6 @@ var CENTRAL_SYSTEM_COMMANDS = exports.CENTRAL_SYSTEM_COMMANDS = {
   UnlockConnector: _UnlockConnector.UnlockConnector,
   UpdateFirmware: _UpdateFirmware.UpdateFirmware
 };
+
+var SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES = exports.SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES = _SecurityEventNotification.CRITICAL_NOTIFICATION_TYPES;
 //# sourceMappingURL=index.js.map

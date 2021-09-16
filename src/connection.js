@@ -97,10 +97,10 @@ export class Connection {
         if (!this.requests[messageId]) {
           throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
         }
-        const [, rejectCallback] = this.requests[messageId];
+        const [, onRejectResponse] = this.requests[messageId];
         delete this.requests[messageId];
 
-        rejectCallback(new OCPPError(commandNameOrPayload, commandPayload, errorDetails));
+        onRejectResponse(new OCPPError(commandNameOrPayload, commandPayload, errorDetails));
         break;
       default:
         throw new Error(`Wrong message type ${messageType} @ ${this.url}`);
