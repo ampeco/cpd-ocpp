@@ -239,7 +239,7 @@ var Connection = exports.Connection = function () {
                 return _context.abrupt('break', 67);
 
               case 66:
-                throw new Error('Wrong message type ' + messageType + ' @ ' + this.url);
+                throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
 
               case 67:
               case 'end':

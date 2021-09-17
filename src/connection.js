@@ -103,7 +103,7 @@ export class Connection {
         onRejectResponse(new OCPPError(commandNameOrPayload, commandPayload, errorDetails));
         break;
       default:
-        throw new Error(`Wrong message type ${messageType} @ ${this.url}`);
+        throw new Error(`Wrong message type ${messageType} @ ${this.url} ${message}`);
     }
   }
 
