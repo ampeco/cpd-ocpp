@@ -95,7 +95,7 @@ var Connection = exports.Connection = function () {
     key: 'onMessage',
     value: function () {
       var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee(message) {
-        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, CommandModel, commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, rejectCallback;
+        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, CommandModel, commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, onRejectResponse;
 
         return _regenerator2.default.wrap(function _callee$(_context) {
           while (1) {
@@ -231,11 +231,11 @@ var Connection = exports.Connection = function () {
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
               case 62:
-                _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), rejectCallback = _requests$messageId[1];
+                _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
-                rejectCallback(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
+                onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
                 return _context.abrupt('break', 67);
 
               case 66:
