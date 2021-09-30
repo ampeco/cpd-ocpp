@@ -30,6 +30,8 @@ var BaseCommand = function () {
 
     if (requestSchema) {
       (0, _helpers.applyPropertiesValidators)(this, requestSchema, values);
+    } else {
+      (0, _helpers.applyPropertiesWithoutValidators)(this, values);
     }
   }
 
@@ -45,6 +47,8 @@ var BaseCommand = function () {
 
       if (this[RESPONSE_SCHEMA_SYMBOL]) {
         (0, _helpers.applyPropertiesValidators)(response, this[RESPONSE_SCHEMA_SYMBOL], payload);
+      } else {
+        (0, _helpers.applyPropertiesWithoutValidators)(response, payload);
       }
 
       return response;

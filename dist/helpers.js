@@ -25,6 +25,7 @@ var _symbol = require('babel-runtime/core-js/symbol');
 var _symbol2 = _interopRequireDefault(_symbol);
 
 exports.applyPropertiesValidators = applyPropertiesValidators;
+exports.applyPropertiesWithoutValidators = applyPropertiesWithoutValidators;
 exports.getObjectValues = getObjectValues;
 
 var _joi = require('joi');
@@ -89,6 +90,43 @@ function applyPropertiesValidators(object, schema) {
       throw new Error('Invalid value "' + (0, _stringify2.default)(value) + '" for field ' + fieldName + '. ' + error);
     }
   }
+}
+
+function applyPropertiesWithoutValidators(object) {
+  var values = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+
+
+  object[MODEL_VALUES_SYMBOL] = {};
+
+  var properties = {};
+
+  var _loop2 = function _loop2(key) {
+    if (!values.hasOwnProperty(key)) {
+      return {
+        v: void 0
+      };
+    }
+    object[MODEL_VALUES_SYMBOL][key] = values[key];
+
+    properties[key] = {
+      get: function get() {
+        return object[MODEL_VALUES_SYMBOL][key];
+      },
+      set: function set(val) {
+        val === undefined ? delete object[MODEL_VALUES_SYMBOL][key] : object[MODEL_VALUES_SYMBOL][key] = val;
+      },
+      enumerable: true,
+      configurable: false
+    };
+  };
+
+  for (var key in values) {
+    var _ret2 = _loop2(key);
+
+    if ((typeof _ret2 === 'undefined' ? 'undefined' : (0, _typeof3.default)(_ret2)) === "object") return _ret2.v;
+  }
+
+  (0, _defineProperties2.default)(object, properties);
 }
 
 function getObjectValues(object) {

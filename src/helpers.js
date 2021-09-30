@@ -42,6 +42,31 @@ function applyPropertiesValidators (object, schema, values = {}) {
 }
 
 export
+function applyPropertiesWithoutValidators (object, values = {}) {
+
+  object[MODEL_VALUES_SYMBOL] = {};
+
+  const properties = {};
+  for (let key in values) {
+    if (!values.hasOwnProperty(key)) {
+      return;
+    }
+    object[MODEL_VALUES_SYMBOL][key] = values[key];
+
+    properties[key] = {
+      get: () => object[MODEL_VALUES_SYMBOL][key],
+      set: (val) => {
+        (val === undefined) ? (delete object[MODEL_VALUES_SYMBOL][key]) : (object[MODEL_VALUES_SYMBOL][key] = val);
+      },
+      enumerable: true,
+      configurable: false
+    };
+  }
+
+  Object.defineProperties(object, properties);
+}
+
+export
 function getObjectValues (object) {
   const values = { ...(object[MODEL_VALUES_SYMBOL] || {}) };
 
