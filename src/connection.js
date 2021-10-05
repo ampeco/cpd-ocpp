@@ -8,6 +8,20 @@ import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppEr
 
 const debug = debugFn(DEBUG_LIBNAME);
 
+class GenericCommand extends BaseCommand {
+  command;
+
+  constructor(command, values) {
+    super(false, false, values);
+    this.command = command;
+  }
+
+  getCommandName() {
+    return this.command;
+  }
+};
+
+
 export class Connection {
   constructor(socket, req = null) {
     this.socket = socket;
@@ -45,24 +59,21 @@ export class Connection {
         // request
         debug(`>> ${this.url}: ${message}`);
 
-        const CommandModel = commands[commandNameOrPayload];
-        if (!CommandModel) {
-          throw new Error(`Unknown command ${commandNameOrPayload}`);
-        }
         let commandRequest, responseData, responseObj;
         try {
-          commandRequest = new CommandModel(commandPayload);
+          commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
         } catch (err) {
           // send error if payload didn't pass the validation
           return await this.sendError(messageId, new OCPPError(ERROR_FORMATIONVIOLATION, err.message));
         }
 
-        try {
+        // try {
           responseData = await this.onRequest(commandRequest);
           responseObj = commandRequest.createResponse(responseData);
-        } catch (err) {
-          return await this.sendError(messageId, err);
-        }
+        // } catch (err) {
+        //   // No longer possible as there is no validation going on!
+        //   return await this.sendError(messageId, err);
+        // }
 
         // try {
         await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);
