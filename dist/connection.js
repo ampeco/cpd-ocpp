@@ -25,6 +25,10 @@ var _asyncToGenerator2 = require('babel-runtime/helpers/asyncToGenerator');
 
 var _asyncToGenerator3 = _interopRequireDefault(_asyncToGenerator2);
 
+var _getPrototypeOf = require('babel-runtime/core-js/object/get-prototype-of');
+
+var _getPrototypeOf2 = _interopRequireDefault(_getPrototypeOf);
+
 var _classCallCheck2 = require('babel-runtime/helpers/classCallCheck');
 
 var _classCallCheck3 = _interopRequireDefault(_classCallCheck2);
@@ -32,6 +36,14 @@ var _classCallCheck3 = _interopRequireDefault(_classCallCheck2);
 var _createClass2 = require('babel-runtime/helpers/createClass');
 
 var _createClass3 = _interopRequireDefault(_createClass2);
+
+var _possibleConstructorReturn2 = require('babel-runtime/helpers/possibleConstructorReturn');
+
+var _possibleConstructorReturn3 = _interopRequireDefault(_possibleConstructorReturn2);
+
+var _inherits2 = require('babel-runtime/helpers/inherits');
+
+var _inherits3 = _interopRequireDefault(_inherits2);
 
 var _v = require('uuid/v4');
 
@@ -61,9 +73,30 @@ function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { de
 
 var debug = (0, _debug2.default)(_constants.DEBUG_LIBNAME);
 
+var GenericCommand = function (_BaseCommand) {
+  (0, _inherits3.default)(GenericCommand, _BaseCommand);
+
+  function GenericCommand(command, values) {
+    (0, _classCallCheck3.default)(this, GenericCommand);
+
+    var _this = (0, _possibleConstructorReturn3.default)(this, (GenericCommand.__proto__ || (0, _getPrototypeOf2.default)(GenericCommand)).call(this, false, false, values));
+
+    _this.command = command;
+    return _this;
+  }
+
+  (0, _createClass3.default)(GenericCommand, [{
+    key: 'getCommandName',
+    value: function getCommandName() {
+      return this.command;
+    }
+  }]);
+  return GenericCommand;
+}(BaseCommand);
+
 var Connection = exports.Connection = function () {
   function Connection(socket) {
-    var _this = this;
+    var _this2 = this;
 
     var req = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
     (0, _classCallCheck3.default)(this, Connection);
@@ -83,7 +116,7 @@ var Connection = exports.Connection = function () {
     }
 
     socket.on('message', function (msg) {
-      return _this.onMessage(msg);
+      return _this2.onMessage(msg);
     });
 
     socket.on('error', function (err) {
@@ -95,7 +128,7 @@ var Connection = exports.Connection = function () {
     key: 'onMessage',
     value: function () {
       var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee(message) {
-        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, CommandModel, commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, onRejectResponse;
+        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, onRejectResponse;
 
         return _regenerator2.default.wrap(function _callee$(_context) {
           while (1) {
@@ -120,133 +153,115 @@ var Connection = exports.Connection = function () {
 
               case 14:
                 _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 46 : _context.t1 === _constants.CALLERROR_MESSAGE ? 59 : 66;
+                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 35 : _context.t1 === _constants.CALLERROR_MESSAGE ? 48 : 55;
                 break;
 
               case 17:
                 // request
                 debug('>> ' + this.url + ': ' + message);
 
-                CommandModel = _commands2.default[commandNameOrPayload];
-
-                if (CommandModel) {
-                  _context.next = 21;
-                  break;
-                }
-
-                throw new Error('Unknown command ' + commandNameOrPayload);
-
-              case 21:
                 commandRequest = void 0, responseData = void 0, responseObj = void 0;
-                _context.prev = 22;
+                _context.prev = 19;
 
-                commandRequest = new CommandModel(commandPayload);
-                _context.next = 31;
+                commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
+                _context.next = 28;
                 break;
 
-              case 26:
-                _context.prev = 26;
-                _context.t2 = _context['catch'](22);
-                _context.next = 30;
+              case 23:
+                _context.prev = 23;
+                _context.t2 = _context['catch'](19);
+                _context.next = 27;
                 return this.sendError(messageId, new _ocppError2.default(_ocppError.ERROR_FORMATIONVIOLATION, _context.t2.message));
 
-              case 30:
+              case 27:
                 return _context.abrupt('return', _context.sent);
 
-              case 31:
-                _context.prev = 31;
-                _context.next = 34;
+              case 28:
+                _context.next = 30;
                 return this.onRequest(commandRequest);
 
-              case 34:
+              case 30:
                 responseData = _context.sent;
 
                 responseObj = commandRequest.createResponse(responseData);
-                _context.next = 43;
-                break;
+                // } catch (err) {
+                //   // No longer possible as there is no validation going on!
+                //   return await this.sendError(messageId, err);
+                // }
 
-              case 38:
-                _context.prev = 38;
-                _context.t3 = _context['catch'](31);
-                _context.next = 42;
-                return this.sendError(messageId, _context.t3);
-
-              case 42:
-                return _context.abrupt('return', _context.sent);
-
-              case 43:
-                _context.next = 45;
+                // try {
+                _context.next = 34;
                 return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
 
-              case 45:
-                return _context.abrupt('break', 67);
+              case 34:
+                return _context.abrupt('break', 56);
 
-              case 46:
+              case 35:
                 // response
                 debug('>> ' + this.url + ': ' + message);
 
                 request = this.requests[messageId];
 
                 if (request) {
-                  _context.next = 50;
+                  _context.next = 39;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 50:
+              case 39:
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 53;
+                  _context.next = 42;
                   break;
                 }
 
                 debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 53:
+              case 42:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 56;
+                  _context.next = 45;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 56:
+              case 45:
                 delete this.requests[messageId];
 
                 responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 67);
+                return _context.abrupt('break', 56);
 
-              case 59:
+              case 48:
                 // error response
                 debug('>> ' + this.url + ': ' + message);
 
                 if (this.requests[messageId]) {
-                  _context.next = 62;
+                  _context.next = 51;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 62:
+              case 51:
                 _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
                 onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 67);
+                return _context.abrupt('break', 56);
 
-              case 66:
+              case 55:
                 throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
 
-              case 67:
+              case 56:
               case 'end':
                 return _context.stop();
             }
           }
-        }, _callee, this, [[1, 11], [22, 26], [31, 38]]);
+        }, _callee, this, [[1, 11], [19, 23]]);
       }));
 
       function onMessage(_x2) {
@@ -274,7 +289,7 @@ var Connection = exports.Connection = function () {
   }, {
     key: 'sendMessage',
     value: function sendMessage(messageId, command) {
-      var _this2 = this;
+      var _this3 = this;
 
       var messageType = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : _constants.CALLRESULT_MESSAGE;
 
@@ -287,7 +302,7 @@ var Connection = exports.Connection = function () {
 
         switch (messageType) {
           case _constants.CALL_MESSAGE:
-            _this2.requests[messageId] = [onResponse, onRejectResponse];
+            _this3.requests[messageId] = [onResponse, onRejectResponse];
             var commandName = command.getCommandName();
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandName, commandValues]);

@@ -9,7 +9,6 @@ import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppEr
 const debug = debugFn(DEBUG_LIBNAME);
 
 class GenericCommand extends BaseCommand {
-  command;
 
   constructor(command, values) {
     super(false, false, values);
@@ -19,7 +18,7 @@ class GenericCommand extends BaseCommand {
   getCommandName() {
     return this.command;
   }
-};
+}
 
 
 export class Connection {
