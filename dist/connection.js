@@ -85,14 +85,14 @@ var GenericCommand = function (_BaseCommand) {
 
     var _this = (0, _possibleConstructorReturn3.default)(this, (GenericCommand.__proto__ || (0, _getPrototypeOf2.default)(GenericCommand)).call(this, false, false, values));
 
-    _this.__command = command;
+    _this.commandOcpp = command;
     return _this;
   }
 
   (0, _createClass3.default)(GenericCommand, [{
     key: 'getCommandName',
     value: function getCommandName() {
-      return this.__command;
+      return this.commandOcpp;
     }
   }]);
   return GenericCommand;
