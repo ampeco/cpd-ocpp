@@ -13,11 +13,11 @@ class GenericCommand extends BaseCommand {
 
   constructor(command, values) {
     super(false, false, values);
-    this.command = command;
+    this.__command = command;
   }
 
   getCommandName() {
-    return this.command;
+    return this.__command;
   }
 }
 
