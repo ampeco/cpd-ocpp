@@ -5,6 +5,7 @@ import commands from './commands';
 import {CALL_MESSAGE, CALLERROR_MESSAGE, CALLRESULT_MESSAGE, DEBUG_LIBNAME, SOCKET_TIMEOUT} from './constants';
 import {getObjectValues} from './helpers';
 import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppError';
+import BaseCommand from "./commands/BaseCommand";
 
 const debug = debugFn(DEBUG_LIBNAME);
 

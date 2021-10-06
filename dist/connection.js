@@ -69,6 +69,10 @@ var _ocppError = require('./ocppError');
 
 var _ocppError2 = _interopRequireDefault(_ocppError);
 
+var _BaseCommand2 = require('./commands/BaseCommand');
+
+var _BaseCommand3 = _interopRequireDefault(_BaseCommand2);
+
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
 var debug = (0, _debug2.default)(_constants.DEBUG_LIBNAME);
@@ -92,7 +96,7 @@ var GenericCommand = function (_BaseCommand) {
     }
   }]);
   return GenericCommand;
-}(BaseCommand);
+}(_BaseCommand3.default);
 
 var Connection = exports.Connection = function () {
   function Connection(socket) {
