@@ -67,13 +67,12 @@ export class Connection {
           return await this.sendError(messageId, new OCPPError(ERROR_FORMATIONVIOLATION, err.message));
         }
 
-        // try {
+        try {
           responseData = await this.onRequest(commandRequest);
           responseObj = commandRequest.createResponse(responseData);
-        // } catch (err) {
-        //   // No longer possible as there is no validation going on!
-        //   return await this.sendError(messageId, err);
-        // }
+        } catch (err) {
+          return await this.sendError(messageId, err);
+        }
 
         // try {
         await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);

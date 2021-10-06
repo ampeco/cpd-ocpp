@@ -157,7 +157,7 @@ var Connection = exports.Connection = function () {
 
               case 14:
                 _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 35 : _context.t1 === _constants.CALLERROR_MESSAGE ? 48 : 55;
+                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 43 : _context.t1 === _constants.CALLERROR_MESSAGE ? 56 : 63;
                 break;
 
               case 17:
@@ -181,91 +181,99 @@ var Connection = exports.Connection = function () {
                 return _context.abrupt('return', _context.sent);
 
               case 28:
-                _context.next = 30;
+                _context.prev = 28;
+                _context.next = 31;
                 return this.onRequest(commandRequest);
 
-              case 30:
+              case 31:
                 responseData = _context.sent;
 
                 responseObj = commandRequest.createResponse(responseData);
-                // } catch (err) {
-                //   // No longer possible as there is no validation going on!
-                //   return await this.sendError(messageId, err);
-                // }
-
-                // try {
-                _context.next = 34;
-                return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
-
-              case 34:
-                return _context.abrupt('break', 56);
+                _context.next = 40;
+                break;
 
               case 35:
+                _context.prev = 35;
+                _context.t3 = _context['catch'](28);
+                _context.next = 39;
+                return this.sendError(messageId, _context.t3);
+
+              case 39:
+                return _context.abrupt('return', _context.sent);
+
+              case 40:
+                _context.next = 42;
+                return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
+
+              case 42:
+                return _context.abrupt('break', 64);
+
+              case 43:
                 // response
                 debug('>> ' + this.url + ': ' + message);
 
                 request = this.requests[messageId];
 
                 if (request) {
-                  _context.next = 39;
+                  _context.next = 47;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 39:
+              case 47:
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 42;
+                  _context.next = 50;
                   break;
                 }
 
                 debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 42:
+              case 50:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 45;
+                  _context.next = 53;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 45:
+              case 53:
                 delete this.requests[messageId];
 
                 responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 56);
+                return _context.abrupt('break', 64);
 
-              case 48:
+              case 56:
                 // error response
                 debug('>> ' + this.url + ': ' + message);
 
                 if (this.requests[messageId]) {
-                  _context.next = 51;
+                  _context.next = 59;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 51:
+              case 59:
                 _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
                 onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 56);
+                return _context.abrupt('break', 64);
 
-              case 55:
+              case 63:
                 throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
 
-              case 56:
+              case 64:
               case 'end':
                 return _context.stop();
             }
           }
-        }, _callee, this, [[1, 11], [19, 23]]);
+        }, _callee, this, [[1, 11], [19, 23], [28, 35]]);
       }));
 
       function onMessage(_x2) {
