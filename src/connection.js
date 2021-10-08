@@ -74,11 +74,11 @@ export class Connection {
           return await this.sendError(messageId, err);
         }
 
-        // try {
-        await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);
-        // } catch (err) {
-        //   await this.sendError(messageId, err);
-        // }
+        try {
+          await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);
+        } catch (err) {
+          await this.onResponseError(commandRequest, responseObj, err);
+        }
         break;
       case CALLRESULT_MESSAGE:
         // response
@@ -173,12 +173,16 @@ export class Connection {
       function onRejectResponse(reason) {
         self.requests[messageId] = [() => {}];
         const error = reason instanceof OCPPError ? reason : new Error(reason);
-        reject(error);
+        return reject(error);
       }
     });
   }
 
   onRequest (request) {
+
+  }
+
+  onResponseError(commandRequest, responseObj, err){
 
   }
 }

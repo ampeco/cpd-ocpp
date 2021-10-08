@@ -78,6 +78,7 @@ export default class CentralSystem {
     const client = new CentralSystemClient(connection);
 
     connection.onRequest = (command) => this.onRequest(client, command);
+    connection.onResponseError = (command, response, error) => this.onResponseError(client, command, response, error);
 
     socket.on('close', (err) => {
       debug(err);
@@ -88,6 +89,10 @@ export default class CentralSystem {
   }
 
   async onRequest (client, command) {
+    // implementation
+  }
+
+  async onResponseError (client, command, response, error) {
     // implementation
   }
 }
