@@ -79,6 +79,7 @@ export class CentralSystem {
     listen(port?: number | null, host?: string): void;
 
     onRequest(client: CentralSystemClient, command: BaseCommand): Promise<any>;
+    onResponseError(client: CentralSystemClient, command: BaseCommand, response: any, error: Error): Promise<any>;
 
     onNewConnection(socket: WebSocket, req: Request): any;
 }
