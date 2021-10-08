@@ -175,6 +175,9 @@ var CentralSystem = function () {
       connection.onRequest = function (command) {
         return _this2.onRequest(client, command);
       };
+      connection.onResponseError = function (command, response, error) {
+        return _this2.onResponseError(client, command, response, error);
+      };
 
       socket.on('close', function (err) {
         debug(err);
@@ -203,6 +206,27 @@ var CentralSystem = function () {
       }
 
       return onRequest;
+    }()
+  }, {
+    key: 'onResponseError',
+    value: function () {
+      var _ref5 = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee3(client, command, response, error) {
+        return _regenerator2.default.wrap(function _callee3$(_context3) {
+          while (1) {
+            switch (_context3.prev = _context3.next) {
+              case 0:
+              case 'end':
+                return _context3.stop();
+            }
+          }
+        }, _callee3, this);
+      }));
+
+      function onResponseError(_x7, _x8, _x9, _x10) {
+        return _ref5.apply(this, arguments);
+      }
+
+      return onResponseError;
     }()
   }]);
   return CentralSystem;

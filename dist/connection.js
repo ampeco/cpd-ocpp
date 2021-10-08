@@ -157,7 +157,7 @@ var Connection = exports.Connection = function () {
 
               case 14:
                 _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 43 : _context.t1 === _constants.CALLERROR_MESSAGE ? 56 : 63;
+                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 50 : _context.t1 === _constants.CALLERROR_MESSAGE ? 63 : 70;
                 break;
 
               case 17:
@@ -202,78 +202,89 @@ var Connection = exports.Connection = function () {
                 return _context.abrupt('return', _context.sent);
 
               case 40:
-                _context.next = 42;
+                _context.prev = 40;
+                _context.next = 43;
                 return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
 
-              case 42:
-                return _context.abrupt('break', 64);
-
               case 43:
+                _context.next = 49;
+                break;
+
+              case 45:
+                _context.prev = 45;
+                _context.t4 = _context['catch'](40);
+                _context.next = 49;
+                return this.onResponseError(commandRequest, responseObj, _context.t4);
+
+              case 49:
+                return _context.abrupt('break', 71);
+
+              case 50:
                 // response
                 debug('>> ' + this.url + ': ' + message);
 
                 request = this.requests[messageId];
 
                 if (request) {
-                  _context.next = 47;
+                  _context.next = 54;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 47:
+              case 54:
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 50;
+                  _context.next = 57;
                   break;
                 }
 
                 debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 50:
+              case 57:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 53;
+                  _context.next = 60;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 53:
+              case 60:
                 delete this.requests[messageId];
 
                 responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 64);
+                return _context.abrupt('break', 71);
 
-              case 56:
+              case 63:
                 // error response
                 debug('>> ' + this.url + ': ' + message);
 
                 if (this.requests[messageId]) {
-                  _context.next = 59;
+                  _context.next = 66;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 59:
+              case 66:
                 _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
                 onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 64);
+                return _context.abrupt('break', 71);
 
-              case 63:
+              case 70:
                 throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
 
-              case 64:
+              case 71:
               case 'end':
                 return _context.stop();
             }
           }
-        }, _callee, this, [[1, 11], [19, 23], [28, 35]]);
+        }, _callee, this, [[1, 11], [19, 23], [28, 35], [40, 45]]);
       }));
 
       function onMessage(_x2) {
@@ -353,13 +364,16 @@ var Connection = exports.Connection = function () {
         function onRejectResponse(reason) {
           self.requests[messageId] = [function () {}];
           var error = reason instanceof _ocppError2.default ? reason : new Error(reason);
-          reject(error);
+          return reject(error);
         }
       });
     }
   }, {
     key: 'onRequest',
     value: function onRequest(request) {}
+  }, {
+    key: 'onResponseError',
+    value: function onResponseError(commandRequest, responseObj, err) {}
   }]);
   return Connection;
 }();
