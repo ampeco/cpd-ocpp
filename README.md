@@ -63,6 +63,3 @@ let answer = await client.send(boot);
 console.info(answer);
 ```
 
-### P.S.
-
-If you need professional support with your IOT projects contact us http://www.eliftech.com/.
