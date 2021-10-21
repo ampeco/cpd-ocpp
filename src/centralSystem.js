@@ -79,6 +79,7 @@ export default class CentralSystem {
 
     connection.onRequest = (command) => this.onRequest(client, command);
     connection.onResponseError = (command, response, error) => this.onResponseError(client, command, response, error);
+    connection.onError = (message, error) => this.onError(client, message, error);
 
     socket.on('close', (err) => {
       debug(err);
@@ -93,6 +94,9 @@ export default class CentralSystem {
   }
 
   async onResponseError (client, command, response, error) {
+    // implementation
+  }
+  async onError (client, message, error) {
     // implementation
   }
 }

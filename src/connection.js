@@ -48,72 +48,76 @@ export class Connection {
   async onMessage (message) {
     let messageType, messageId, commandNameOrPayload, commandPayload, errorDetails;
 
-    try {
-      [messageType, messageId, commandNameOrPayload, commandPayload, errorDetails] = JSON.parse(message);
-    } catch (err) {
-      throw new Error(`Failed to parse message: "${message}", ${err.message}`);
-    }
+    try{
+      try {
+        [messageType, messageId, commandNameOrPayload, commandPayload, errorDetails] = JSON.parse(message);
+      } catch (err) {
+        throw new Error(`Failed to parse message: "${message}", ${err.message}`);
+      }
 
-    switch (messageType) {
-      case CALL_MESSAGE:
-        // request
-        debug(`>> ${this.url}: ${message}`);
+      switch (messageType) {
+        case CALL_MESSAGE:
+          // request
+          debug(`>> ${this.url}: ${message}`);
 
-        let commandRequest, responseData, responseObj;
-        try {
-          commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
-        } catch (err) {
-          // send error if payload didn't pass the validation
-          return await this.sendError(messageId, new OCPPError(ERROR_FORMATIONVIOLATION, err.message));
-        }
+          let commandRequest, responseData, responseObj;
+          try {
+            commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
+          } catch (err) {
+            // send error if payload didn't pass the validation
+            return await this.sendError(messageId, new OCPPError(ERROR_FORMATIONVIOLATION, err.message));
+          }
 
-        try {
-          responseData = await this.onRequest(commandRequest);
-          responseObj = commandRequest.createResponse(responseData);
-        } catch (err) {
-          return await this.sendError(messageId, err);
-        }
+          try {
+            responseData = await this.onRequest(commandRequest);
+            responseObj = commandRequest.createResponse(responseData);
+          } catch (err) {
+            return await this.sendError(messageId, err);
+          }
 
-        try {
-          await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);
-        } catch (err) {
-          await this.onResponseError(commandRequest, responseObj, err);
-        }
-        break;
-      case CALLRESULT_MESSAGE:
-        // response
-        debug(`>> ${this.url}: ${message}`);
+          try {
+            await this.sendMessage(messageId, responseObj, CALLRESULT_MESSAGE);
+          } catch (err) {
+            await this.onResponseError(commandRequest, responseObj, err);
+          }
+          break;
+        case CALLRESULT_MESSAGE:
+          // response
+          debug(`>> ${this.url}: ${message}`);
 
-        const request = this.requests[messageId];
-        if (!request) {
-          throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
-        }
-        if (!Array.isArray(request) || request.length <= 0){
-          debug(request);
-          throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}. The callback array is invalid`);
-        }
-        const [responseCallback] = request;
-        if (!responseCallback) {
-          throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
-        }
-        delete this.requests[messageId];
+          const request = this.requests[messageId];
+          if (!request) {
+            throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
+          }
+          if (!Array.isArray(request) || request.length <= 0){
+            debug(request);
+            throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}. The callback array is invalid`);
+          }
+          const [responseCallback] = request;
+          if (!responseCallback) {
+            throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
+          }
+          delete this.requests[messageId];
 
-        responseCallback(commandNameOrPayload);
-        break;
-      case CALLERROR_MESSAGE:
-        // error response
-        debug(`>> ${this.url}: ${message}`);
+          responseCallback(commandNameOrPayload);
+          break;
+        case CALLERROR_MESSAGE:
+          // error response
+          debug(`>> ${this.url}: ${message}`);
 
-        if (!this.requests[messageId]) {
-          throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
-        }
-        const [, onRejectResponse] = this.requests[messageId];
-        delete this.requests[messageId];
+          if (!this.requests[messageId]) {
+            throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
+          }
+          const [, onRejectResponse] = this.requests[messageId];
+          delete this.requests[messageId];
 
-        onRejectResponse(new OCPPError(commandNameOrPayload, commandPayload, errorDetails));
-        break;
-      default:
-        throw new Error(`Wrong message type ${messageType} @ ${this.url} ${message}`);
+          onRejectResponse(new OCPPError(commandNameOrPayload, commandPayload, errorDetails));
+          break;
+        default:
+          throw new Error(`Wrong message type ${messageType} @ ${this.url} ${message}`);
+      }
+    } catch(e){
+      this.onError(message, e);
     }
   }
 
@@ -183,6 +187,10 @@ export class Connection {
   }
 
   onResponseError(commandRequest, responseObj, err){
+
+  }
+
+  onError(message, err){
 
   }
 }

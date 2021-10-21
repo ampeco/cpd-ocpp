@@ -140,6 +140,7 @@ var Connection = exports.Connection = function () {
               case 0:
                 messageType = void 0, messageId = void 0, commandNameOrPayload = void 0, commandPayload = void 0, errorDetails = void 0;
                 _context.prev = 1;
+                _context.prev = 2;
                 _JSON$parse = JSON.parse(message);
                 _JSON$parse2 = (0, _slicedToArray3.default)(_JSON$parse, 5);
                 messageType = _JSON$parse2[0];
@@ -147,144 +148,154 @@ var Connection = exports.Connection = function () {
                 commandNameOrPayload = _JSON$parse2[2];
                 commandPayload = _JSON$parse2[3];
                 errorDetails = _JSON$parse2[4];
-                _context.next = 14;
+                _context.next = 15;
                 break;
 
-              case 11:
-                _context.prev = 11;
-                _context.t0 = _context['catch'](1);
+              case 12:
+                _context.prev = 12;
+                _context.t0 = _context['catch'](2);
                 throw new Error('Failed to parse message: "' + message + '", ' + _context.t0.message);
 
-              case 14:
+              case 15:
                 _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 17 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 50 : _context.t1 === _constants.CALLERROR_MESSAGE ? 63 : 70;
+                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 18 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 51 : _context.t1 === _constants.CALLERROR_MESSAGE ? 64 : 71;
                 break;
 
-              case 17:
+              case 18:
                 // request
                 debug('>> ' + this.url + ': ' + message);
 
                 commandRequest = void 0, responseData = void 0, responseObj = void 0;
-                _context.prev = 19;
+                _context.prev = 20;
 
                 commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
-                _context.next = 28;
+                _context.next = 29;
                 break;
 
-              case 23:
-                _context.prev = 23;
-                _context.t2 = _context['catch'](19);
-                _context.next = 27;
+              case 24:
+                _context.prev = 24;
+                _context.t2 = _context['catch'](20);
+                _context.next = 28;
                 return this.sendError(messageId, new _ocppError2.default(_ocppError.ERROR_FORMATIONVIOLATION, _context.t2.message));
 
-              case 27:
+              case 28:
                 return _context.abrupt('return', _context.sent);
 
-              case 28:
-                _context.prev = 28;
-                _context.next = 31;
+              case 29:
+                _context.prev = 29;
+                _context.next = 32;
                 return this.onRequest(commandRequest);
 
-              case 31:
+              case 32:
                 responseData = _context.sent;
 
                 responseObj = commandRequest.createResponse(responseData);
-                _context.next = 40;
+                _context.next = 41;
                 break;
 
-              case 35:
-                _context.prev = 35;
-                _context.t3 = _context['catch'](28);
-                _context.next = 39;
+              case 36:
+                _context.prev = 36;
+                _context.t3 = _context['catch'](29);
+                _context.next = 40;
                 return this.sendError(messageId, _context.t3);
 
-              case 39:
+              case 40:
                 return _context.abrupt('return', _context.sent);
 
-              case 40:
-                _context.prev = 40;
-                _context.next = 43;
+              case 41:
+                _context.prev = 41;
+                _context.next = 44;
                 return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
 
-              case 43:
-                _context.next = 49;
+              case 44:
+                _context.next = 50;
                 break;
 
-              case 45:
-                _context.prev = 45;
-                _context.t4 = _context['catch'](40);
-                _context.next = 49;
+              case 46:
+                _context.prev = 46;
+                _context.t4 = _context['catch'](41);
+                _context.next = 50;
                 return this.onResponseError(commandRequest, responseObj, _context.t4);
 
-              case 49:
-                return _context.abrupt('break', 71);
-
               case 50:
+                return _context.abrupt('break', 72);
+
+              case 51:
                 // response
                 debug('>> ' + this.url + ': ' + message);
 
                 request = this.requests[messageId];
 
                 if (request) {
-                  _context.next = 54;
+                  _context.next = 55;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 54:
+              case 55:
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 57;
+                  _context.next = 58;
                   break;
                 }
 
                 debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 57:
+              case 58:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 60;
+                  _context.next = 61;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 60:
+              case 61:
                 delete this.requests[messageId];
 
                 responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 71);
+                return _context.abrupt('break', 72);
 
-              case 63:
+              case 64:
                 // error response
                 debug('>> ' + this.url + ': ' + message);
 
                 if (this.requests[messageId]) {
-                  _context.next = 66;
+                  _context.next = 67;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 66:
+              case 67:
                 _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
                 onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 71);
-
-              case 70:
-                throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
+                return _context.abrupt('break', 72);
 
               case 71:
+                throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
+
+              case 72:
+                _context.next = 77;
+                break;
+
+              case 74:
+                _context.prev = 74;
+                _context.t5 = _context['catch'](1);
+
+                this.onError(message, _context.t5);
+
+              case 77:
               case 'end':
                 return _context.stop();
             }
           }
-        }, _callee, this, [[1, 11], [19, 23], [28, 35], [40, 45]]);
+        }, _callee, this, [[1, 74], [2, 12], [20, 24], [29, 36], [41, 46]]);
       }));
 
       function onMessage(_x2) {
@@ -374,6 +385,9 @@ var Connection = exports.Connection = function () {
   }, {
     key: 'onResponseError',
     value: function onResponseError(commandRequest, responseObj, err) {}
+  }, {
+    key: 'onError',
+    value: function onError(message, err) {}
   }]);
   return Connection;
 }();
