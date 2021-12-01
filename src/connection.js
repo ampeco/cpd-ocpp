@@ -48,7 +48,7 @@ export class Connection {
   async onMessage (message) {
     let messageType, messageId, commandNameOrPayload, commandPayload, errorDetails;
 
-    try{
+    try {
       try {
         [messageType, messageId, commandNameOrPayload, commandPayload, errorDetails] = JSON.parse(message);
       } catch (err) {
@@ -89,6 +89,8 @@ export class Connection {
           if (!request) {
             throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
           }
+          delete this.requests[messageId];
+
           if (!Array.isArray(request) || request.length <= 0){
             debug(request);
             throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}. The callback array is invalid`);
@@ -97,7 +99,6 @@ export class Connection {
           if (!responseCallback) {
             throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
           }
-          delete this.requests[messageId];
 
           responseCallback(commandNameOrPayload);
           break;
@@ -116,7 +117,7 @@ export class Connection {
         default:
           throw new Error(`Wrong message type ${messageType} @ ${this.url} ${message}`);
       }
-    } catch(e){
+    } catch (e) {
       this.onError(message, e);
     }
   }
@@ -140,6 +141,25 @@ export class Connection {
 
     return new Promise((resolve, reject) => {
       let messageToSend;
+      let timeoudId = null;
+
+      const onResponse = (payload) => {
+        const response = command.createResponse(payload);
+        if (timeoudId !== null) {
+          clearTimeout(timeoudId);
+          timeoudId = null;
+        }
+        return resolve(response);
+      };
+      const onRejectResponse = (reason) => {
+        delete self.requests[messageId];
+        const error = reason instanceof OCPPError ? reason : new Error(reason);
+        if (timeoudId !== null) {
+          clearTimeout(timeoudId);
+          timeoudId = null;
+        }
+        return reject(error);
+      };
 
       switch (messageType) {
         case CALL_MESSAGE:
@@ -166,18 +186,7 @@ export class Connection {
       if (messageType !== CALL_MESSAGE) {
         resolve();
       } else {
-        setTimeout(() => onRejectResponse(`Timeout for message ${messageId}`), SOCKET_TIMEOUT);
-      }
-
-      function onResponse (payload) {
-        const response = command.createResponse(payload);
-
-        return resolve(response);
-      }
-      function onRejectResponse(reason) {
-        self.requests[messageId] = [() => {}];
-        const error = reason instanceof OCPPError ? reason : new Error(reason);
-        return reject(error);
+        timeoudId = setTimeout(() => onRejectResponse(`Timeout for message ${messageId}`), SOCKET_TIMEOUT);
       }
     });
   }

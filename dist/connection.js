@@ -234,26 +234,27 @@ var Connection = exports.Connection = function () {
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
               case 55:
+                delete this.requests[messageId];
+
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 58;
+                  _context.next = 59;
                   break;
                 }
 
                 debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 58:
+              case 59:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 61;
+                  _context.next = 62;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 61:
-                delete this.requests[messageId];
+              case 62:
 
                 responseCallback(commandNameOrPayload);
                 return _context.abrupt('break', 72);
@@ -333,6 +334,25 @@ var Connection = exports.Connection = function () {
 
       return new _promise2.default(function (resolve, reject) {
         var messageToSend = void 0;
+        var timeoudId = null;
+
+        var onResponse = function onResponse(payload) {
+          var response = command.createResponse(payload);
+          if (timeoudId !== null) {
+            clearTimeout(timeoudId);
+            timeoudId = null;
+          }
+          return resolve(response);
+        };
+        var onRejectResponse = function onRejectResponse(reason) {
+          delete self.requests[messageId];
+          var error = reason instanceof _ocppError2.default ? reason : new Error(reason);
+          if (timeoudId !== null) {
+            clearTimeout(timeoudId);
+            timeoudId = null;
+          }
+          return reject(error);
+        };
 
         switch (messageType) {
           case _constants.CALL_MESSAGE:
@@ -362,20 +382,9 @@ var Connection = exports.Connection = function () {
         if (messageType !== _constants.CALL_MESSAGE) {
           resolve();
         } else {
-          setTimeout(function () {
+          timeoudId = setTimeout(function () {
             return onRejectResponse('Timeout for message ' + messageId);
           }, _constants.SOCKET_TIMEOUT);
-        }
-
-        function onResponse(payload) {
-          var response = command.createResponse(payload);
-
-          return resolve(response);
-        }
-        function onRejectResponse(reason) {
-          self.requests[messageId] = [function () {}];
-          var error = reason instanceof _ocppError2.default ? reason : new Error(reason);
-          return reject(error);
         }
       });
     }
