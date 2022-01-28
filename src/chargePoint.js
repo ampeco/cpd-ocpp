@@ -1,14 +1,11 @@
 import WebSocket from 'ws';
-import debugFn from 'debug';
+import winston from 'winston';
 import Commands from './commands';
 import { Connection } from './connection';
 
 import {
-  OCPP_PROTOCOL_1_6,
-  DEBUG_LIBNAME
+  OCPP_PROTOCOL_1_6
 } from './constants';
-
-const debug = debugFn(DEBUG_LIBNAME);
 
 export default class ChargePoint {
   /**
@@ -26,7 +23,9 @@ export default class ChargePoint {
   }
 
   connect () {
-    debug(`Try connect to ${this.options.centralSystemUrl}`);
+    winston.info(`[OCPP] [CP] Try connect to ${this.options.centralSystemUrl}`, {
+      url: this.options.centralSystemUrl
+    });
 
     let reconnectTimer;
     const reconnectInterval = this.options.reconnectInterval || 5 * 60 * 1000; // 5 minutes
@@ -45,7 +44,7 @@ export default class ChargePoint {
       });
 
       ws.on('close', () => {
-        debug(`Connection is closed`);
+        winston.info(`[OCPP] [CP] Connection is closed`);
         this.connection = null;
         nextReconnectAttempt();
       });

@@ -43,7 +43,6 @@ function applyPropertiesValidators (object, schema, values = {}) {
 
 export
 function applyPropertiesWithoutValidators (object, values = {}) {
-
   object[MODEL_VALUES_SYMBOL] = {};
 
   const properties = {};

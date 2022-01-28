@@ -1,15 +1,13 @@
 import WebSocket from 'ws';
-import debugFn from 'debug';
+import winston from 'winston';
 import {Connection} from './connection';
-import {DEBUG_LIBNAME, OCPP_PROTOCOL_1_6} from './constants';
+import {OCPP_PROTOCOL_1_6} from './constants';
 import CentralSystemClient from './centralSystemClient';
 
 import auth from 'basic-auth';
 
-const debug = debugFn(DEBUG_LIBNAME);
-
 export default class CentralSystem {
-  constructor(options) {
+  constructor (options) {
     this.options = options || {};
     this.clients = [];
   }
@@ -33,13 +31,18 @@ export default class CentralSystem {
         const user = auth(info.req);
         let [isAccept, code, message] = await validateConnection(info.req.url, user, info.req.headers['x-forwarded-proto'] || 'http');
 
-        if (!code){
+        if (!code) {
           code = 404;
         }
-        if (!message){
+        if (!message) {
           message = 'Central System does not recognize the charge point identifier in the URL path';
         }
-        debug(`Request for connect "${info.req.url}" (${info.req.headers['sec-websocket-protocol']}) - ${isAccept ? 'Valid identifier' : 'Invalid identifier'}. Headers: ${JSON.stringify(info.req.headers)}`);
+        winston.info(`[OCPP] Request for connect "${info.req.url}" (${info.req.headers['sec-websocket-protocol']}) - ${isAccept ? 'Valid identifier' : 'Invalid identifier'}. Headers: ${JSON.stringify(info.req.headers)}`, {
+          url: info.req.url,
+          protocol: info.req.headers['sec-websocket-protocol'],
+          isValid: isAccept,
+          headers: info.req.headers
+        });
 
         cb(isAccept, code, message);
       },
@@ -57,7 +60,7 @@ export default class CentralSystem {
     });
     this.server.on('connection', (ws, req) => this.onNewConnection(ws, req));
 
-    debug(`Listen on ${host || 'default host'}:${port}`);
+    winston.debug(`Listen on ${host || 'default host'}:${port}`);
   }
 
   onNewConnection (socket, req) {
@@ -82,7 +85,10 @@ export default class CentralSystem {
     connection.onError = (message, error) => this.onError(client, message, error);
 
     socket.on('close', (err) => {
-      debug(err);
+      winston.info(`[OCPP] Closing socket for ${req.url}: ${err}`, {
+        url: req.url,
+        error: err
+      });
       const index = this.clients.indexOf(client);
       this.clients.splice(index, 1);
     });

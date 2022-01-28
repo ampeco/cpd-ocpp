@@ -95,7 +95,6 @@ function applyPropertiesValidators(object, schema) {
 function applyPropertiesWithoutValidators(object) {
   var values = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
 
-
   object[MODEL_VALUES_SYMBOL] = {};
 
   var properties = {};
