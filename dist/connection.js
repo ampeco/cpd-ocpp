@@ -53,13 +53,9 @@ var _ws = require('ws');
 
 var _ws2 = _interopRequireDefault(_ws);
 
-var _debug = require('debug');
+var _winston = require('winston');
 
-var _debug2 = _interopRequireDefault(_debug);
-
-var _commands = require('./commands');
-
-var _commands2 = _interopRequireDefault(_commands);
+var _winston2 = _interopRequireDefault(_winston);
 
 var _constants = require('./constants');
 
@@ -74,8 +70,6 @@ var _BaseCommand2 = require('./commands/BaseCommand');
 var _BaseCommand3 = _interopRequireDefault(_BaseCommand2);
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
-
-var debug = (0, _debug2.default)(_constants.DEBUG_LIBNAME);
 
 var GenericCommand = function (_BaseCommand) {
   (0, _inherits3.default)(GenericCommand, _BaseCommand);
@@ -113,10 +107,14 @@ var Connection = exports.Connection = function () {
       this.url = req && req.url;
       var ip = req && (req.connection && req.connection.remoteAddress || req.headers['x-forwarded-for']);
 
-      debug('New connection from "' + ip + '", protocol "' + socket.protocol + '", url "' + this.url + '"');
+      _winston2.default.info('[OCPP] New connection from "' + ip + '", protocol "' + socket.protocol + '", url "' + this.url + '"', {
+        ip: ip,
+        protocol: socket.protocol,
+        url: this.url
+      });
     } else {
       this.url = 'SERVER';
-      debug('New connection to server');
+      _winston2.default.info('[OCPP] New connection to server');
     }
 
     socket.on('message', function (msg) {
@@ -158,12 +156,15 @@ var Connection = exports.Connection = function () {
 
               case 15:
                 _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 18 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 51 : _context.t1 === _constants.CALLERROR_MESSAGE ? 64 : 71;
+                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 18 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 51 : _context.t1 === _constants.CALLERROR_MESSAGE ? 63 : 70;
                 break;
 
               case 18:
                 // request
-                debug('>> ' + this.url + ': ' + message);
+                _winston2.default.info('[OCPP] Received message: ' + message, {
+                  url: this.url,
+                  message: message
+                });
 
                 commandRequest = void 0, responseData = void 0, responseObj = void 0;
                 _context.prev = 20;
@@ -218,11 +219,14 @@ var Connection = exports.Connection = function () {
                 return this.onResponseError(commandRequest, responseObj, _context.t4);
 
               case 50:
-                return _context.abrupt('break', 72);
+                return _context.abrupt('break', 71);
 
               case 51:
                 // response
-                debug('>> ' + this.url + ': ' + message);
+                _winston2.default.info('[OCPP] Received response: ' + message, {
+                  url: this.url,
+                  message: message
+                });
 
                 request = this.requests[messageId];
 
@@ -237,66 +241,68 @@ var Connection = exports.Connection = function () {
                 delete this.requests[messageId];
 
                 if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 59;
+                  _context.next = 58;
                   break;
                 }
 
-                debug(request);
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
 
-              case 59:
+              case 58:
                 _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
 
                 if (responseCallback) {
-                  _context.next = 62;
+                  _context.next = 61;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 62:
+              case 61:
 
                 responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 72);
+                return _context.abrupt('break', 71);
 
-              case 64:
+              case 63:
                 // error response
-                debug('>> ' + this.url + ': ' + message);
+                _winston2.default.info('[OCPP] Received error: ' + message, {
+                  url: this.url,
+                  message: message
+                });
 
                 if (this.requests[messageId]) {
-                  _context.next = 67;
+                  _context.next = 66;
                   break;
                 }
 
                 throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
 
-              case 67:
+              case 66:
                 _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
 
                 delete this.requests[messageId];
 
                 onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 72);
+                return _context.abrupt('break', 71);
 
-              case 71:
+              case 70:
                 throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
 
-              case 72:
-                _context.next = 77;
+              case 71:
+                _context.next = 76;
                 break;
 
-              case 74:
-                _context.prev = 74;
+              case 73:
+                _context.prev = 73;
                 _context.t5 = _context['catch'](1);
 
                 this.onError(message, _context.t5);
 
-              case 77:
+              case 76:
               case 'end':
                 return _context.stop();
             }
           }
-        }, _callee, this, [[1, 74], [2, 12], [20, 24], [29, 36], [41, 46]]);
+        }, _callee, this, [[1, 73], [2, 12], [20, 24], [29, 36], [41, 46]]);
       }));
 
       function onMessage(_x2) {
@@ -315,8 +321,6 @@ var Connection = exports.Connection = function () {
   }, {
     key: 'sendError',
     value: function sendError(messageId, err) {
-      debug('Error: ' + err.message);
-
       var error = err instanceof _ocppError2.default ? err : new _ocppError2.default(_ocppError.ERROR_INTERNALERROR, err.message);
 
       return this.sendMessage(messageId, error, _constants.CALLERROR_MESSAGE);
@@ -360,9 +364,17 @@ var Connection = exports.Connection = function () {
             var commandName = command.getCommandName();
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandName, commandValues]);
+            _winston2.default.info('[OCPP] Sending message: ' + messageToSend, {
+              url: _this3.url,
+              message: messageToSend
+            });
             break;
           case _constants.CALLRESULT_MESSAGE:
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandValues]);
+            _winston2.default.info('[OCPP] Sending response: ' + messageToSend, {
+              url: _this3.url,
+              message: messageToSend
+            });
             break;
           case _constants.CALLERROR_MESSAGE:
             var code = command.code,
@@ -370,10 +382,13 @@ var Connection = exports.Connection = function () {
                 details = command.details;
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, code, message, details]);
+            _winston2.default.info('[OCPP] Sending error: ' + messageToSend, {
+              url: _this3.url,
+              message: messageToSend
+            });
             break;
         }
 
-        debug('<< ' + messageToSend);
         if (socket.readyState === _ws2.default.OPEN) {
           socket.send(messageToSend);
         } else {

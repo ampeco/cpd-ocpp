@@ -1,29 +1,24 @@
 import uuid from 'uuid/v4';
 import Websocket from 'ws';
-import debugFn from 'debug';
-import commands from './commands';
-import {CALL_MESSAGE, CALLERROR_MESSAGE, CALLRESULT_MESSAGE, DEBUG_LIBNAME, SOCKET_TIMEOUT} from './constants';
+import winston from 'winston';
+import {CALL_MESSAGE, CALLERROR_MESSAGE, CALLRESULT_MESSAGE, SOCKET_TIMEOUT} from './constants';
 import {getObjectValues} from './helpers';
 import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppError';
-import BaseCommand from "./commands/BaseCommand";
-
-const debug = debugFn(DEBUG_LIBNAME);
+import BaseCommand from './commands/BaseCommand';
 
 class GenericCommand extends BaseCommand {
-
-  constructor(command, values) {
+  constructor (command, values) {
     super(false, false, values);
     this.commandOcpp = command;
   }
 
-  getCommandName() {
+  getCommandName () {
     return this.commandOcpp;
   }
 }
 
-
 export class Connection {
-  constructor(socket, req = null) {
+  constructor (socket, req = null) {
     this.socket = socket;
     this.req = req;
     this.requests = {};
@@ -32,10 +27,14 @@ export class Connection {
       this.url = req && req.url;
       const ip = req && ((req.connection && req.connection.remoteAddress) || req.headers['x-forwarded-for']);
 
-      debug(`New connection from "${ip}", protocol "${socket.protocol}", url "${this.url}"`);
+      winston.info(`[OCPP] New connection from "${ip}", protocol "${socket.protocol}", url "${this.url}"`, {
+        ip,
+        protocol: socket.protocol,
+        url: this.url
+      });
     } else {
       this.url = 'SERVER';
-      debug(`New connection to server`);
+      winston.info(`[OCPP] New connection to server`);
     }
 
     socket.on('message', (msg) => this.onMessage(msg));
@@ -58,7 +57,10 @@ export class Connection {
       switch (messageType) {
         case CALL_MESSAGE:
           // request
-          debug(`>> ${this.url}: ${message}`);
+          winston.info(`[OCPP] Received message: ${message}`, {
+            url: this.url,
+            message
+          });
 
           let commandRequest, responseData, responseObj;
           try {
@@ -83,7 +85,10 @@ export class Connection {
           break;
         case CALLRESULT_MESSAGE:
           // response
-          debug(`>> ${this.url}: ${message}`);
+          winston.info(`[OCPP] Received response: ${message}`, {
+            url: this.url,
+            message
+          });
 
           const request = this.requests[messageId];
           if (!request) {
@@ -91,8 +96,7 @@ export class Connection {
           }
           delete this.requests[messageId];
 
-          if (!Array.isArray(request) || request.length <= 0){
-            debug(request);
+          if (!Array.isArray(request) || request.length <= 0) {
             throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}. The callback array is invalid`);
           }
           const [responseCallback] = request;
@@ -104,7 +108,10 @@ export class Connection {
           break;
         case CALLERROR_MESSAGE:
           // error response
-          debug(`>> ${this.url}: ${message}`);
+          winston.info(`[OCPP] Received error: ${message}`, {
+            url: this.url,
+            message
+          });
 
           if (!this.requests[messageId]) {
             throw new Error(`Response for unknown message ${messageId} @ ${this.url} ${message}`);
@@ -127,8 +134,6 @@ export class Connection {
   }
 
   sendError (messageId, err) {
-    debug(`Error: ${err.message}`);
-
     const error = err instanceof OCPPError ? err : new OCPPError(ERROR_INTERNALERROR, err.message);
 
     return this.sendMessage(messageId, error, CALLERROR_MESSAGE);
@@ -167,17 +172,28 @@ export class Connection {
           const commandName = command.getCommandName();
 
           messageToSend = JSON.stringify([messageType, messageId, commandName, commandValues]);
+          winston.info(`[OCPP] Sending message: ${messageToSend}`, {
+            url: this.url,
+            message: messageToSend
+          });
           break;
         case CALLRESULT_MESSAGE:
           messageToSend = JSON.stringify([messageType, messageId, commandValues]);
+          winston.info(`[OCPP] Sending response: ${messageToSend}`, {
+            url: this.url,
+            message: messageToSend
+          });
           break;
         case CALLERROR_MESSAGE:
           const { code, message, details } = command;
           messageToSend = JSON.stringify([messageType, messageId, code, message, details]);
+          winston.info(`[OCPP] Sending error: ${messageToSend}`, {
+            url: this.url,
+            message: messageToSend
+          });
           break;
       }
 
-      debug(`<< ${messageToSend}`);
       if (socket.readyState === Websocket.OPEN) {
         socket.send(messageToSend);
       } else {
@@ -195,11 +211,11 @@ export class Connection {
 
   }
 
-  onResponseError(commandRequest, responseObj, err){
+  onResponseError (commandRequest, responseObj, err) {
 
   }
 
-  onError(message, err){
+  onError (message, err) {
 
   }
 }

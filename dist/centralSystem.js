@@ -36,9 +36,9 @@ var _ws = require('ws');
 
 var _ws2 = _interopRequireDefault(_ws);
 
-var _debug = require('debug');
+var _winston = require('winston');
 
-var _debug2 = _interopRequireDefault(_debug);
+var _winston2 = _interopRequireDefault(_winston);
 
 var _connection = require('./connection');
 
@@ -53,8 +53,6 @@ var _basicAuth = require('basic-auth');
 var _basicAuth2 = _interopRequireDefault(_basicAuth);
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
-
-var debug = (0, _debug2.default)(_constants.DEBUG_LIBNAME);
 
 var CentralSystem = function () {
   function CentralSystem(options) {
@@ -116,7 +114,12 @@ var CentralSystem = function () {
                     if (!message) {
                       message = 'Central System does not recognize the charge point identifier in the URL path';
                     }
-                    debug('Request for connect "' + info.req.url + '" (' + info.req.headers['sec-websocket-protocol'] + ') - ' + (isAccept ? 'Valid identifier' : 'Invalid identifier') + '. Headers: ' + (0, _stringify2.default)(info.req.headers));
+                    _winston2.default.info('[OCPP] Request for connect "' + info.req.url + '" (' + info.req.headers['sec-websocket-protocol'] + ') - ' + (isAccept ? 'Valid identifier' : 'Invalid identifier') + '. Headers: ' + (0, _stringify2.default)(info.req.headers), {
+                      url: info.req.url,
+                      protocol: info.req.headers['sec-websocket-protocol'],
+                      isValid: isAccept,
+                      headers: info.req.headers
+                    });
 
                     cb(isAccept, code, message);
 
@@ -149,7 +152,7 @@ var CentralSystem = function () {
         return _this.onNewConnection(ws, req);
       });
 
-      debug('Listen on ' + (host || 'default host') + ':' + port);
+      _winston2.default.debug('Listen on ' + (host || 'default host') + ':' + port);
     }
   }, {
     key: 'onNewConnection',
@@ -183,7 +186,10 @@ var CentralSystem = function () {
       };
 
       socket.on('close', function (err) {
-        debug(err);
+        _winston2.default.info('[OCPP] Closing socket for ' + req.url + ': ' + err, {
+          url: req.url,
+          error: err
+        });
         var index = _this2.clients.indexOf(client);
         _this2.clients.splice(index, 1);
       });

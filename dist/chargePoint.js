@@ -32,9 +32,9 @@ var _ws = require('ws');
 
 var _ws2 = _interopRequireDefault(_ws);
 
-var _debug = require('debug');
+var _winston = require('winston');
 
-var _debug2 = _interopRequireDefault(_debug);
+var _winston2 = _interopRequireDefault(_winston);
 
 var _commands = require('./commands');
 
@@ -45,8 +45,6 @@ var _connection = require('./connection');
 var _constants = require('./constants');
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
-
-var debug = (0, _debug2.default)(_constants.DEBUG_LIBNAME);
 
 var ChargePoint = function () {
   /**
@@ -70,7 +68,9 @@ var ChargePoint = function () {
     value: function connect() {
       var _this = this;
 
-      debug('Try connect to ' + this.options.centralSystemUrl);
+      _winston2.default.info('[OCPP] [CP] Try connect to ' + this.options.centralSystemUrl, {
+        url: this.options.centralSystemUrl
+      });
 
       var reconnectTimer = void 0;
       var reconnectInterval = this.options.reconnectInterval || 5 * 60 * 1000; // 5 minutes
@@ -89,7 +89,7 @@ var ChargePoint = function () {
         });
 
         ws.on('close', function () {
-          debug('Connection is closed');
+          _winston2.default.info('[OCPP] [CP] Connection is closed');
           _this.connection = null;
           nextReconnectAttempt();
         });
