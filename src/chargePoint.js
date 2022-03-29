@@ -4,7 +4,7 @@ import Commands from './commands';
 import { Connection } from './connection';
 
 import {
-  OCPP_PROTOCOL_1_6
+  OCPP_PROTOCOLS
 } from './constants';
 
 export default class ChargePoint {
@@ -32,14 +32,14 @@ export default class ChargePoint {
     const self = this;
 
     return new Promise((resolve, reject) => {
-      const ws = new WebSocket(this.options.centralSystemUrl, [OCPP_PROTOCOL_1_6], {
+      const ws = new WebSocket(this.options.centralSystemUrl, [OCPP_PROTOCOLS[1]], { // ocpp1.6
         perMessageDeflate: false,
         protocolVersion: 13
       });
 
       ws.on('upgrade', (res) => {
         if (!res.headers['sec-websocket-protocol']) {
-          return reject(new Error(`Server doesn't support protocol ${OCPP_PROTOCOL_1_6}`));
+          return reject(new Error(`Server doesn't support protocol ${OCPP_PROTOCOLS[1]}`)); // ocpp1.6
         }
       });
 

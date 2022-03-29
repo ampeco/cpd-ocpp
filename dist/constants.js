@@ -5,7 +5,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 var DEBUG_LIBNAME = exports.DEBUG_LIBNAME = 'ocpp-eliftech';
 
-var OCPP_PROTOCOL_1_6 = exports.OCPP_PROTOCOL_1_6 = 'ocpp1.6';
+var OCPP_PROTOCOLS = exports.OCPP_PROTOCOLS = ['ocpp1.5', 'ocpp1.6', 'ocpp2.0', 'ocpp2.0.1'];
 
 var SOCKET_TIMEOUT = exports.SOCKET_TIMEOUT = 30 * 1000; // 30 sec
 

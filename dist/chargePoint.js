@@ -77,14 +77,14 @@ var ChargePoint = function () {
       var self = this;
 
       return new _promise2.default(function (resolve, reject) {
-        var ws = new _ws2.default(_this.options.centralSystemUrl, [_constants.OCPP_PROTOCOL_1_6], {
+        var ws = new _ws2.default(_this.options.centralSystemUrl, [_constants.OCPP_PROTOCOLS[1]], { // ocpp1.6
           perMessageDeflate: false,
           protocolVersion: 13
         });
 
         ws.on('upgrade', function (res) {
           if (!res.headers['sec-websocket-protocol']) {
-            return reject(new Error('Server doesn\'t support protocol ' + _constants.OCPP_PROTOCOL_1_6));
+            return reject(new Error('Server doesn\'t support protocol ' + _constants.OCPP_PROTOCOLS[1])); // ocpp1.6
           }
         });
 

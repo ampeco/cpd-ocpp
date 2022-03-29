@@ -1,7 +1,7 @@
 import WebSocket from 'ws';
 import winston from 'winston';
 import {Connection} from './connection';
-import {OCPP_PROTOCOL_1_6} from './constants';
+import {OCPP_PROTOCOLS} from './constants';
 import CentralSystemClient from './centralSystemClient';
 
 import auth from 'basic-auth';
@@ -21,11 +21,13 @@ export default class CentralSystem {
       port,
       host,
       handleProtocols: (protocols, req) => {
-        let location = protocols.map(proto => proto.toLowerCase()).indexOf(OCPP_PROTOCOL_1_6);
-        if (location === -1) {
-          return '';
+        for (let i = OCPP_PROTOCOLS.length - 1; i >= 0; i--) {
+          let location = protocols.map(proto => proto.toLowerCase()).indexOf(OCPP_PROTOCOLS[i]);
+          if (location === -1) {
+            continue;
+          }
+          return protocols[location];
         }
-        return protocols[location];
       },
       verifyClient: async (info, cb) => {
         const user = auth(info.req);
