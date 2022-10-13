@@ -146,22 +146,22 @@ export class Connection {
 
     return new Promise((resolve, reject) => {
       let messageToSend;
-      let timeoudId = null;
+      let timeoutId = null;
 
       const onResponse = (payload) => {
         const response = command.createResponse(payload);
-        if (timeoudId !== null) {
-          clearTimeout(timeoudId);
-          timeoudId = null;
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
         }
         return resolve(response);
       };
       const onRejectResponse = (reason) => {
         delete self.requests[messageId];
         const error = reason instanceof OCPPError ? reason : new Error(reason);
-        if (timeoudId !== null) {
-          clearTimeout(timeoudId);
-          timeoudId = null;
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
         }
         return reject(error);
       };
@@ -202,7 +202,7 @@ export class Connection {
       if (messageType !== CALL_MESSAGE) {
         resolve();
       } else {
-        timeoudId = setTimeout(() => onRejectResponse(`Timeout for message ${messageId}`), SOCKET_TIMEOUT);
+        timeoutId = setTimeout(() => onRejectResponse(`Timeout for message ${messageId}`), command.timeout || SOCKET_TIMEOUT);
       }
     });
   }

@@ -338,22 +338,22 @@ var Connection = exports.Connection = function () {
 
       return new _promise2.default(function (resolve, reject) {
         var messageToSend = void 0;
-        var timeoudId = null;
+        var timeoutId = null;
 
         var onResponse = function onResponse(payload) {
           var response = command.createResponse(payload);
-          if (timeoudId !== null) {
-            clearTimeout(timeoudId);
-            timeoudId = null;
+          if (timeoutId !== null) {
+            clearTimeout(timeoutId);
+            timeoutId = null;
           }
           return resolve(response);
         };
         var onRejectResponse = function onRejectResponse(reason) {
           delete self.requests[messageId];
           var error = reason instanceof _ocppError2.default ? reason : new Error(reason);
-          if (timeoudId !== null) {
-            clearTimeout(timeoudId);
-            timeoudId = null;
+          if (timeoutId !== null) {
+            clearTimeout(timeoutId);
+            timeoutId = null;
           }
           return reject(error);
         };
@@ -397,9 +397,9 @@ var Connection = exports.Connection = function () {
         if (messageType !== _constants.CALL_MESSAGE) {
           resolve();
         } else {
-          timeoudId = setTimeout(function () {
+          timeoutId = setTimeout(function () {
             return onRejectResponse('Timeout for message ' + messageId);
-          }, _constants.SOCKET_TIMEOUT);
+          }, command.timeout || _constants.SOCKET_TIMEOUT);
         }
       });
     }
