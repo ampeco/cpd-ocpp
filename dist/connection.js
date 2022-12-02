@@ -365,15 +365,13 @@ var Connection = exports.Connection = function () {
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandName, commandValues]);
             _winston2.default.info('[OCPP] Sending message: ' + messageToSend, {
-              url: _this3.url,
-              message: messageToSend
+              url: _this3.url
             });
             break;
           case _constants.CALLRESULT_MESSAGE:
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandValues]);
             _winston2.default.info('[OCPP] Sending response: ' + messageToSend, {
-              url: _this3.url,
-              message: messageToSend
+              url: _this3.url
             });
             break;
           case _constants.CALLERROR_MESSAGE:
@@ -383,8 +381,7 @@ var Connection = exports.Connection = function () {
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, code, message, details]);
             _winston2.default.info('[OCPP] Sending error: ' + messageToSend, {
-              url: _this3.url,
-              message: messageToSend
+              url: _this3.url
             });
             break;
         }

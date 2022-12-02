@@ -173,23 +173,20 @@ export class Connection {
 
           messageToSend = JSON.stringify([messageType, messageId, commandName, commandValues]);
           winston.info(`[OCPP] Sending message: ${messageToSend}`, {
-            url: this.url,
-            message: messageToSend
+            url: this.url
           });
           break;
         case CALLRESULT_MESSAGE:
           messageToSend = JSON.stringify([messageType, messageId, commandValues]);
           winston.info(`[OCPP] Sending response: ${messageToSend}`, {
-            url: this.url,
-            message: messageToSend
+            url: this.url
           });
           break;
         case CALLERROR_MESSAGE:
           const { code, message, details } = command;
           messageToSend = JSON.stringify([messageType, messageId, code, message, details]);
           winston.info(`[OCPP] Sending error: ${messageToSend}`, {
-            url: this.url,
-            message: messageToSend
+            url: this.url
           });
           break;
       }
