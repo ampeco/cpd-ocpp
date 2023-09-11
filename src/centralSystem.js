@@ -31,7 +31,7 @@ export default class CentralSystem {
       },
       verifyClient: async (info, cb) => {
         const user = auth(info.req);
-        let [isAccept, code, message] = await validateConnection(info.req.url, user, info.req.headers['x-forwarded-proto'] || 'http', info.req.headers['sec-websocket-protocol'], info.req.headers);
+        let [isAccept, code, message] = await validateConnection(info.req.url, user, info.req.headers['x-forwarded-proto'] || 'http', info.req, info.req.headers['sec-websocket-protocol']);
 
         if (!code) {
           code = 404;
