@@ -62,6 +62,10 @@ export default class CentralSystem {
     });
     this.server.on('connection', (ws, req) => this.onNewConnection(ws, req));
 
+    if (this.options.onHeaders) {
+      this.server.on('headers', this.options.onHeaders);
+    }
+
     winston.debug(`Listen on ${host || 'default host'}:${port}`);
   }
 
