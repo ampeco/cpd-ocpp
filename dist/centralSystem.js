@@ -154,6 +154,10 @@ var CentralSystem = function () {
         return _this.onNewConnection(ws, req);
       });
 
+      if (this.options.onHeaders) {
+        this.server.on('headers', this.options.onHeaders);
+      }
+
       _winston2.default.debug('Listen on ' + (host || 'default host') + ':' + port);
     }
   }, {

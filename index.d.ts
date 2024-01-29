@@ -68,6 +68,7 @@ export class OCPPConnection {
 
 export interface OCPPCentralSystemOptions {
     validateConnection: (url: string, credentials: {name: string, pass:string}|undefined, protocol: 'http'|'https', request: Request, ocppProtocolVersion?: string) => Promise<[boolean, number, string]>;
+    onHeaders?(headers: string[], req: Request): void;
     wsOptions: WebSocket.ServerOptions;
 }
 
