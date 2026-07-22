@@ -2,6 +2,7 @@ import ChargePoint from './chargePoint';
 import CentralSystem from './centralSystem';
 import Connector from './connector';
 import BaseCommand from './commands/BaseCommand';
+import {setTraceContextAdapter} from './traceContext';
 
 import OCPPCommands, * as Constants from './commands';
 
@@ -10,7 +11,8 @@ export {
   CentralSystem,
   Connector,
   OCPPCommands,
-  BaseCommand
+  BaseCommand,
+  setTraceContextAdapter
 };
 
 export const CENTRAL_SYSTEM_COMMANDS = Constants.CENTRAL_SYSTEM_COMMANDS;
