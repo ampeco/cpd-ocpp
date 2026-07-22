@@ -5,6 +5,7 @@ import {CALL_MESSAGE, CALLERROR_MESSAGE, CALLRESULT_MESSAGE, SOCKET_TIMEOUT} fro
 import {getObjectValues} from './helpers';
 import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppError';
 import BaseCommand from './commands/BaseCommand';
+import {traceContext} from './traceContext';
 
 class GenericCommand extends BaseCommand {
   constructor (command, values) {
@@ -54,6 +55,14 @@ export class Connection {
         throw new Error(`Failed to parse message: "${message}", ${err.message}`);
       }
 
+      const pendingRequest = messageType === CALLRESULT_MESSAGE || messageType === CALLERROR_MESSAGE
+        ? this.requests[messageId]
+        : undefined;
+      const runInTraceContext = pendingRequest
+        ? (fn) => traceContext().runAs(pendingRequest[2], fn)
+        : (fn) => traceContext().runNew(fn);
+
+      await runInTraceContext(async () => {
       switch (messageType) {
         case CALL_MESSAGE:
           // request
@@ -124,6 +133,7 @@ export class Connection {
         default:
           throw new Error(`Wrong message type ${messageType} @ ${this.url} ${message}`);
       }
+      });
     } catch (e) {
       this.onError(message, e);
     }
@@ -168,7 +178,7 @@ export class Connection {
 
       switch (messageType) {
         case CALL_MESSAGE:
-          this.requests[messageId] = [onResponse, onRejectResponse];
+          this.requests[messageId] = [onResponse, onRejectResponse, traceContext().current()];
           const commandName = command.getCommandName();
 
           messageToSend = JSON.stringify([messageType, messageId, commandName, commandValues]);

@@ -248,3 +248,11 @@ export namespace OCPPCommands {
 export const CENTRAL_SYSTEM_COMMANDS: string[];
 export const CHARGE_POINT_COMMANDS: string[];
 export const SECURITY_EVENT_NOTIFICATION_CRITICAL_TYPES: string[];
+
+export interface TraceContextAdapter {
+    runNew<T>(fn: () => T): T;
+    runAs<T>(traceId: string | undefined, fn: () => T): T;
+    current(): string | undefined;
+}
+
+export function setTraceContextAdapter(adapter: TraceContextAdapter): void;

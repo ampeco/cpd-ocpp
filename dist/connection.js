@@ -69,6 +69,8 @@ var _BaseCommand2 = require('./commands/BaseCommand');
 
 var _BaseCommand3 = _interopRequireDefault(_BaseCommand2);
 
+var _traceContext = require('./traceContext');
+
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
 var GenericCommand = function (_BaseCommand) {
@@ -129,16 +131,18 @@ var Connection = exports.Connection = function () {
   (0, _createClass3.default)(Connection, [{
     key: 'onMessage',
     value: function () {
-      var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee(message) {
-        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, onRejectResponse;
+      var _ref = (0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee2(message) {
+        var _this3 = this;
 
-        return _regenerator2.default.wrap(function _callee$(_context) {
+        var messageType, messageId, commandNameOrPayload, commandPayload, errorDetails, _JSON$parse, _JSON$parse2, pendingRequest, runInTraceContext;
+
+        return _regenerator2.default.wrap(function _callee2$(_context2) {
           while (1) {
-            switch (_context.prev = _context.next) {
+            switch (_context2.prev = _context2.next) {
               case 0:
                 messageType = void 0, messageId = void 0, commandNameOrPayload = void 0, commandPayload = void 0, errorDetails = void 0;
-                _context.prev = 1;
-                _context.prev = 2;
+                _context2.prev = 1;
+                _context2.prev = 2;
                 _JSON$parse = JSON.parse(message);
                 _JSON$parse2 = (0, _slicedToArray3.default)(_JSON$parse, 5);
                 messageType = _JSON$parse2[0];
@@ -146,163 +150,185 @@ var Connection = exports.Connection = function () {
                 commandNameOrPayload = _JSON$parse2[2];
                 commandPayload = _JSON$parse2[3];
                 errorDetails = _JSON$parse2[4];
-                _context.next = 15;
+                _context2.next = 15;
                 break;
 
               case 12:
-                _context.prev = 12;
-                _context.t0 = _context['catch'](2);
-                throw new Error('Failed to parse message: "' + message + '", ' + _context.t0.message);
+                _context2.prev = 12;
+                _context2.t0 = _context2['catch'](2);
+                throw new Error('Failed to parse message: "' + message + '", ' + _context2.t0.message);
 
               case 15:
-                _context.t1 = messageType;
-                _context.next = _context.t1 === _constants.CALL_MESSAGE ? 18 : _context.t1 === _constants.CALLRESULT_MESSAGE ? 51 : _context.t1 === _constants.CALLERROR_MESSAGE ? 63 : 70;
+                pendingRequest = messageType === _constants.CALLRESULT_MESSAGE || messageType === _constants.CALLERROR_MESSAGE ? this.requests[messageId] : undefined;
+                runInTraceContext = pendingRequest ? function (fn) {
+                  return (0, _traceContext.traceContext)().runAs(pendingRequest[2], fn);
+                } : function (fn) {
+                  return (0, _traceContext.traceContext)().runNew(fn);
+                };
+                _context2.next = 19;
+                return runInTraceContext((0, _asyncToGenerator3.default)( /*#__PURE__*/_regenerator2.default.mark(function _callee() {
+                  var commandRequest, responseData, responseObj, request, _request, responseCallback, _requests$messageId, onRejectResponse;
+
+                  return _regenerator2.default.wrap(function _callee$(_context) {
+                    while (1) {
+                      switch (_context.prev = _context.next) {
+                        case 0:
+                          _context.t0 = messageType;
+                          _context.next = _context.t0 === _constants.CALL_MESSAGE ? 3 : _context.t0 === _constants.CALLRESULT_MESSAGE ? 36 : _context.t0 === _constants.CALLERROR_MESSAGE ? 48 : 55;
+                          break;
+
+                        case 3:
+                          // request
+                          _winston2.default.info('[OCPP] Received message: ' + message, {
+                            url: _this3.url,
+                            message: message
+                          });
+
+                          commandRequest = void 0, responseData = void 0, responseObj = void 0;
+                          _context.prev = 5;
+
+                          commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
+                          _context.next = 14;
+                          break;
+
+                        case 9:
+                          _context.prev = 9;
+                          _context.t1 = _context['catch'](5);
+                          _context.next = 13;
+                          return _this3.sendError(messageId, new _ocppError2.default(_ocppError.ERROR_FORMATIONVIOLATION, _context.t1.message));
+
+                        case 13:
+                          return _context.abrupt('return', _context.sent);
+
+                        case 14:
+                          _context.prev = 14;
+                          _context.next = 17;
+                          return _this3.onRequest(commandRequest);
+
+                        case 17:
+                          responseData = _context.sent;
+
+                          responseObj = commandRequest.createResponse(responseData);
+                          _context.next = 26;
+                          break;
+
+                        case 21:
+                          _context.prev = 21;
+                          _context.t2 = _context['catch'](14);
+                          _context.next = 25;
+                          return _this3.sendError(messageId, _context.t2);
+
+                        case 25:
+                          return _context.abrupt('return', _context.sent);
+
+                        case 26:
+                          _context.prev = 26;
+                          _context.next = 29;
+                          return _this3.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
+
+                        case 29:
+                          _context.next = 35;
+                          break;
+
+                        case 31:
+                          _context.prev = 31;
+                          _context.t3 = _context['catch'](26);
+                          _context.next = 35;
+                          return _this3.onResponseError(commandRequest, responseObj, _context.t3);
+
+                        case 35:
+                          return _context.abrupt('break', 56);
+
+                        case 36:
+                          // response
+                          _winston2.default.info('[OCPP] Received response: ' + message, {
+                            url: _this3.url,
+                            message: message
+                          });
+
+                          request = _this3.requests[messageId];
+
+                          if (request) {
+                            _context.next = 40;
+                            break;
+                          }
+
+                          throw new Error('Response for unknown message ' + messageId + ' @ ' + _this3.url + ' ' + message);
+
+                        case 40:
+                          delete _this3.requests[messageId];
+
+                          if (!(!Array.isArray(request) || request.length <= 0)) {
+                            _context.next = 43;
+                            break;
+                          }
+
+                          throw new Error('Response for unknown message ' + messageId + ' @ ' + _this3.url + ' ' + message + '. The callback array is invalid');
+
+                        case 43:
+                          _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
+
+                          if (responseCallback) {
+                            _context.next = 46;
+                            break;
+                          }
+
+                          throw new Error('Response for unknown message ' + messageId + ' @ ' + _this3.url + ' ' + message);
+
+                        case 46:
+
+                          responseCallback(commandNameOrPayload);
+                          return _context.abrupt('break', 56);
+
+                        case 48:
+                          // error response
+                          _winston2.default.info('[OCPP] Received error: ' + message, {
+                            url: _this3.url,
+                            message: message
+                          });
+
+                          if (_this3.requests[messageId]) {
+                            _context.next = 51;
+                            break;
+                          }
+
+                          throw new Error('Response for unknown message ' + messageId + ' @ ' + _this3.url + ' ' + message);
+
+                        case 51:
+                          _requests$messageId = (0, _slicedToArray3.default)(_this3.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
+
+                          delete _this3.requests[messageId];
+
+                          onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
+                          return _context.abrupt('break', 56);
+
+                        case 55:
+                          throw new Error('Wrong message type ' + messageType + ' @ ' + _this3.url + ' ' + message);
+
+                        case 56:
+                        case 'end':
+                          return _context.stop();
+                      }
+                    }
+                  }, _callee, _this3, [[5, 9], [14, 21], [26, 31]]);
+                })));
+
+              case 19:
+                _context2.next = 24;
                 break;
 
-              case 18:
-                // request
-                _winston2.default.info('[OCPP] Received message: ' + message, {
-                  url: this.url,
-                  message: message
-                });
+              case 21:
+                _context2.prev = 21;
+                _context2.t1 = _context2['catch'](1);
 
-                commandRequest = void 0, responseData = void 0, responseObj = void 0;
-                _context.prev = 20;
-
-                commandRequest = new GenericCommand(commandNameOrPayload, commandPayload);
-                _context.next = 29;
-                break;
+                this.onError(message, _context2.t1);
 
               case 24:
-                _context.prev = 24;
-                _context.t2 = _context['catch'](20);
-                _context.next = 28;
-                return this.sendError(messageId, new _ocppError2.default(_ocppError.ERROR_FORMATIONVIOLATION, _context.t2.message));
-
-              case 28:
-                return _context.abrupt('return', _context.sent);
-
-              case 29:
-                _context.prev = 29;
-                _context.next = 32;
-                return this.onRequest(commandRequest);
-
-              case 32:
-                responseData = _context.sent;
-
-                responseObj = commandRequest.createResponse(responseData);
-                _context.next = 41;
-                break;
-
-              case 36:
-                _context.prev = 36;
-                _context.t3 = _context['catch'](29);
-                _context.next = 40;
-                return this.sendError(messageId, _context.t3);
-
-              case 40:
-                return _context.abrupt('return', _context.sent);
-
-              case 41:
-                _context.prev = 41;
-                _context.next = 44;
-                return this.sendMessage(messageId, responseObj, _constants.CALLRESULT_MESSAGE);
-
-              case 44:
-                _context.next = 50;
-                break;
-
-              case 46:
-                _context.prev = 46;
-                _context.t4 = _context['catch'](41);
-                _context.next = 50;
-                return this.onResponseError(commandRequest, responseObj, _context.t4);
-
-              case 50:
-                return _context.abrupt('break', 71);
-
-              case 51:
-                // response
-                _winston2.default.info('[OCPP] Received response: ' + message, {
-                  url: this.url,
-                  message: message
-                });
-
-                request = this.requests[messageId];
-
-                if (request) {
-                  _context.next = 55;
-                  break;
-                }
-
-                throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
-
-              case 55:
-                delete this.requests[messageId];
-
-                if (!(!Array.isArray(request) || request.length <= 0)) {
-                  _context.next = 58;
-                  break;
-                }
-
-                throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message + '. The callback array is invalid');
-
-              case 58:
-                _request = (0, _slicedToArray3.default)(request, 1), responseCallback = _request[0];
-
-                if (responseCallback) {
-                  _context.next = 61;
-                  break;
-                }
-
-                throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
-
-              case 61:
-
-                responseCallback(commandNameOrPayload);
-                return _context.abrupt('break', 71);
-
-              case 63:
-                // error response
-                _winston2.default.info('[OCPP] Received error: ' + message, {
-                  url: this.url,
-                  message: message
-                });
-
-                if (this.requests[messageId]) {
-                  _context.next = 66;
-                  break;
-                }
-
-                throw new Error('Response for unknown message ' + messageId + ' @ ' + this.url + ' ' + message);
-
-              case 66:
-                _requests$messageId = (0, _slicedToArray3.default)(this.requests[messageId], 2), onRejectResponse = _requests$messageId[1];
-
-                delete this.requests[messageId];
-
-                onRejectResponse(new _ocppError2.default(commandNameOrPayload, commandPayload, errorDetails));
-                return _context.abrupt('break', 71);
-
-              case 70:
-                throw new Error('Wrong message type ' + messageType + ' @ ' + this.url + ' ' + message);
-
-              case 71:
-                _context.next = 76;
-                break;
-
-              case 73:
-                _context.prev = 73;
-                _context.t5 = _context['catch'](1);
-
-                this.onError(message, _context.t5);
-
-              case 76:
               case 'end':
-                return _context.stop();
+                return _context2.stop();
             }
           }
-        }, _callee, this, [[1, 73], [2, 12], [20, 24], [29, 36], [41, 46]]);
+        }, _callee2, this, [[1, 21], [2, 12]]);
       }));
 
       function onMessage(_x2) {
@@ -328,7 +354,7 @@ var Connection = exports.Connection = function () {
   }, {
     key: 'sendMessage',
     value: function sendMessage(messageId, command) {
-      var _this3 = this;
+      var _this4 = this;
 
       var messageType = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : _constants.CALLRESULT_MESSAGE;
 
@@ -360,18 +386,18 @@ var Connection = exports.Connection = function () {
 
         switch (messageType) {
           case _constants.CALL_MESSAGE:
-            _this3.requests[messageId] = [onResponse, onRejectResponse];
+            _this4.requests[messageId] = [onResponse, onRejectResponse, (0, _traceContext.traceContext)().current()];
             var commandName = command.getCommandName();
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandName, commandValues]);
             _winston2.default.info('[OCPP] Sending message: ' + messageToSend, {
-              url: _this3.url
+              url: _this4.url
             });
             break;
           case _constants.CALLRESULT_MESSAGE:
             messageToSend = (0, _stringify2.default)([messageType, messageId, commandValues]);
             _winston2.default.info('[OCPP] Sending response: ' + messageToSend, {
-              url: _this3.url
+              url: _this4.url
             });
             break;
           case _constants.CALLERROR_MESSAGE:
@@ -381,7 +407,7 @@ var Connection = exports.Connection = function () {
 
             messageToSend = (0, _stringify2.default)([messageType, messageId, code, message, details]);
             _winston2.default.info('[OCPP] Sending error: ' + messageToSend, {
-              url: _this3.url
+              url: _this4.url
             });
             break;
         }
