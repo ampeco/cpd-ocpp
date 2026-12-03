@@ -2,7 +2,8 @@ import WebSocket from 'ws';
 import uuid from 'uuid/v4';
 
 import { Connection } from '../src/connection';
-import { CALL_MESSAGE, CALLRESULT_MESSAGE } from '../src/constants';
+import { CALL_MESSAGE, CALLERROR_MESSAGE, CALLRESULT_MESSAGE } from '../src/constants';
+import OCPPError, { ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR } from '../src/ocppError';
 import { BootNotification, STATUS_ACCEPTED } from '../src/commands/BootNotification';
 
 const socketEmpty = {
@@ -128,5 +129,39 @@ describe('sendMessage', () => {
 
     // remove callback after resolving
     expect(conn.requests).toEqual({});
+  });
+});
+
+describe('sendError', () => {
+  const sentError = async (error) => {
+    const socket = {
+      on: jest.fn(),
+      send: jest.fn(),
+      readyState: WebSocket.OPEN
+    };
+    await new Connection(socket).sendError('1', error);
+    return JSON.parse(socket.send.mock.calls[0][0]);
+  };
+
+  [
+    ['populated object', {context: {connectorId: 1}}, {context: {connectorId: 1}}],
+    ['null prototype', Object.assign(Object.create(null), {connectorId: 1}), {connectorId: 1}],
+    ['omitted details', undefined, {}],
+    ['null', null, {}],
+    ['array', ['connectorId'], {}],
+    ['string', 'connectorId', {}],
+    ['date', new Date('2026-11-27T09:50:51.668Z'), {}],
+    ['boxed number', Object(1), {}],
+    ['own toJSON', {toJSON: () => 1}, {}]
+  ].forEach(([name, details, expected]) => {
+    test(`Send object error details for ${name}`, async () => {
+      expect(await sentError(new OCPPError(ERROR_FORMATIONVIOLATION, 'Invalid payload', details)))
+        .toEqual([CALLERROR_MESSAGE, '1', ERROR_FORMATIONVIOLATION, 'Invalid payload', expected]);
+    });
+  });
+
+  test('Send object error details for a generic error', async () => {
+    expect(await sentError(new Error('Request failed with status code 500')))
+      .toEqual([CALLERROR_MESSAGE, '1', ERROR_INTERNALERROR, 'Request failed with status code 500', {}]);
   });
 });
