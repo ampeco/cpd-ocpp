@@ -25,10 +25,6 @@ var _asyncToGenerator2 = require('babel-runtime/helpers/asyncToGenerator');
 
 var _asyncToGenerator3 = _interopRequireDefault(_asyncToGenerator2);
 
-var _getPrototypeOf = require('babel-runtime/core-js/object/get-prototype-of');
-
-var _getPrototypeOf2 = _interopRequireDefault(_getPrototypeOf);
-
 var _classCallCheck2 = require('babel-runtime/helpers/classCallCheck');
 
 var _classCallCheck3 = _interopRequireDefault(_classCallCheck2);
@@ -44,6 +40,14 @@ var _possibleConstructorReturn3 = _interopRequireDefault(_possibleConstructorRet
 var _inherits2 = require('babel-runtime/helpers/inherits');
 
 var _inherits3 = _interopRequireDefault(_inherits2);
+
+var _getPrototypeOf = require('babel-runtime/core-js/object/get-prototype-of');
+
+var _getPrototypeOf2 = _interopRequireDefault(_getPrototypeOf);
+
+var _typeof2 = require('babel-runtime/helpers/typeof');
+
+var _typeof3 = _interopRequireDefault(_typeof2);
 
 var _v = require('uuid/v4');
 
@@ -72,6 +76,15 @@ var _BaseCommand3 = _interopRequireDefault(_BaseCommand2);
 var _traceContext = require('./traceContext');
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+var isPlainJsonObject = function isPlainJsonObject(value) {
+  if ((typeof value === 'undefined' ? 'undefined' : (0, _typeof3.default)(value)) !== 'object' || value === null) {
+    return false;
+  }
+
+  var prototype = (0, _getPrototypeOf2.default)(value);
+  return (prototype === Object.prototype || prototype === null) && typeof value.toJSON !== 'function';
+};
 
 var GenericCommand = function (_BaseCommand) {
   (0, _inherits3.default)(GenericCommand, _BaseCommand);
@@ -405,7 +418,7 @@ var Connection = exports.Connection = function () {
                 message = command.message,
                 details = command.details;
 
-            messageToSend = (0, _stringify2.default)([messageType, messageId, code, message, details]);
+            messageToSend = (0, _stringify2.default)([messageType, messageId, code, message, isPlainJsonObject(details) ? details : {}]);
             _winston2.default.info('[OCPP] Sending error: ' + messageToSend, {
               url: _this4.url
             });

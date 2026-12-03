@@ -7,6 +7,15 @@ import OCPPError, {ERROR_FORMATIONVIOLATION, ERROR_INTERNALERROR} from './ocppEr
 import BaseCommand from './commands/BaseCommand';
 import {traceContext} from './traceContext';
 
+const isPlainJsonObject = (value) => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const prototype = Object.getPrototypeOf(value);
+  return (prototype === Object.prototype || prototype === null) && typeof value.toJSON !== 'function';
+};
+
 class GenericCommand extends BaseCommand {
   constructor (command, values) {
     super(false, false, values);
@@ -194,7 +203,7 @@ export class Connection {
           break;
         case CALLERROR_MESSAGE:
           const { code, message, details } = command;
-          messageToSend = JSON.stringify([messageType, messageId, code, message, details]);
+          messageToSend = JSON.stringify([messageType, messageId, code, message, isPlainJsonObject(details) ? details : {}]);
           winston.info(`[OCPP] Sending error: ${messageToSend}`, {
             url: this.url
           });
